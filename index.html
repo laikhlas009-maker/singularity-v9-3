@@ -306,6 +306,9 @@ tbody tr:hover{background:rgba(0,229,255,.06)}
 </div>
 
 <script>
+// === GLOBAL STATE ===
+var warpSpeed=2.2, blastMode=0, introDone=false, seqTimer=null;
+
 // === WEB AUDIO SCI-FI REACTOR BLAST ===
 function playSciFiBlast(){
   try{
@@ -337,8 +340,8 @@ function playSciFiBlast(){
 }
 
 // === THREE.JS 3D SINGULARITY REACTOR + HYPERSPACE GALAXY ===
-let warpSpeed=2.2, blastMode=0;
 (function init3D(){
+  try{
   if(typeof THREE==="undefined")return;
   const canvas=document.getElementById("webgl-stage");
   const renderer=new THREE.WebGLRenderer({canvas,alpha:true,antialias:true});
@@ -426,13 +429,13 @@ let warpSpeed=2.2, blastMode=0;
     renderer.render(scene,camera);
   }
   animate();
+  }catch(e){console.error("3D init err:",e);}
 })();
 
 // === INTRO SEQUENCE CONTROLLER ===
 const introEl=document.getElementById("intro"), mainEl=document.getElementById("main-wrap");
 const phaseEl=document.getElementById("phase-text"), fillEl=document.getElementById("warp-fill");
 const shockEl=document.getElementById("shockwave");
-let introDone=false, seqTimer=null;
 const PHASES=[
   "PHASE 1/4 // ENGAGING 3D SINGULARITY REACTOR...",
   "PHASE 2/4 // LOCKING BASE MAINNET WEBSOCKET (20 POOLS)...",
