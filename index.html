@@ -3,215 +3,473 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Singularity V9.3 Live Command Center</title>
+<title>SINGULARITY V9.3 // BASE MAINNET COMMAND CENTER</title>
 <style>
-:root{--bg:#0b0f17;--card:#121826;--card2:#171f30;--bd:#232d42;--tx:#e6edf7;--mu:#8b9bb4;--gn:#22c55e;--am:#f59e0b;--rd:#ef4444;--bl:#38bdf8}
+:root{
+  --bg:#04070e;
+  --card:rgba(10,16,30,0.72);
+  --card2:rgba(15,24,44,0.78);
+  --bd:rgba(56,189,248,0.22);
+  --tx:#eaf2ff;
+  --mu:#8ca3c7;
+  --gn:#00ff9d;
+  --cy:#00e5ff;
+  --pu:#a855f7;
+  --am:#ffb020;
+  --rd:#ff3b5c;
+}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx);line-height:1.5;padding:16px;max-width:1100px;margin:0 auto}
-a{color:var(--bl);text-decoration:none}
-.mono{font-family:ui-monospace,Menlo,Consolas,monospace}
-.hdr{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:18px 20px;background:#131b2e;border:1px solid var(--bd);border-radius:14px;margin-bottom:14px}
-h1{font-size:1.2rem}
-.sub{color:var(--mu);font-size:.85rem;margin-top:4px}
-.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.75rem;font-weight:600}
-.bg{background:rgba(34,197,94,.12);color:var(--gn);border:1px solid rgba(34,197,94,.3)}
-.bb{background:rgba(56,189,248,.12);color:var(--bl);border:1px solid rgba(56,189,248,.3)}
-.ba{background:rgba(245,158,11,.12);color:var(--am);border:1px solid rgba(245,158,11,.3)}
-.br{background:rgba(239,68,68,.12);color:var(--rd);border:1px solid rgba(239,68,68,.3)}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--gn);animation:p 1.6s infinite}
-@keyframes p{50%{opacity:.35}}
-.btn{background:var(--card2);color:var(--tx);border:1px solid var(--bd);padding:8px 14px;border-radius:10px;font-weight:600;cursor:pointer}
-.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px;margin-bottom:14px}
-.sc,.sec,.lb,.ai{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px 16px}
-.sec{margin-bottom:14px;border-radius:14px}
-.sl{font-size:.72rem;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
-.sv{font-size:1.15rem;font-weight:700;margin-top:4px}
-.ss{font-size:.78rem;color:var(--mu);margin-top:4px}
-.cat{background:linear-gradient(90deg,rgba(245,158,11,.14),rgba(168,85,247,.12));border:1px solid rgba(245,158,11,.35);border-radius:12px;padding:14px 18px;margin-bottom:14px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
-.ct{font-weight:700;color:#fbbf24}
-.cd{font-size:1.2rem;font-weight:800;color:#fbbf24}
-.sh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
-.sh h2{font-size:1rem}
-.sn{font-size:.8rem;color:var(--mu)}
-.lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+html,body{min-height:100%;background:var(--bg);color:var(--tx);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;overflow-x:hidden}
+a{color:var(--cy);text-decoration:none;transition:.2s}
+a:hover{color:var(--gn);text-shadow:0 0 8px rgba(0,255,157,.6)}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* Background VFX Canvas & Scanlines */
+#bg-canvas{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.scanlines{position:fixed;inset:0;z-index:1;pointer-events:none;background:repeating-linear-gradient(to bottom,rgba(255,255,255,0) 0px,rgba(255,255,255,0) 2px,rgba(0,229,255,0.022) 3px,rgba(0,0,0,0.12) 4px)}
+.aurora{position:fixed;inset:-20%;z-index:0;pointer-events:none;background:
+  radial-gradient(circle at 18% 20%,rgba(0,229,255,0.12),transparent 40%),
+  radial-gradient(circle at 82% 18%,rgba(168,85,247,0.14),transparent 42%),
+  radial-gradient(circle at 50% 85%,rgba(0,255,157,0.09),transparent 45%);
+  animation:drift 16s ease-in-out infinite alternate}
+@keyframes drift{0%{transform:translate3d(0,0,0) scale(1)}100%{transform:translate3d(-2%,2%,0) scale(1.06)}}
+
+/* EXTREME INTRO OVERLAY */
+#intro{
+  position:fixed;inset:0;z-index:9999;
+  background:radial-gradient(circle at center,#091226 0%,#02040a 75%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:24px;text-align:center;
+  transition:opacity .75s cubic-bezier(.16,1,.3,1), transform .75s cubic-bezier(.16,1,.3,1);
+}
+#intro.hide{opacity:0;transform:scale(1.08);pointer-events:none}
+#intro-canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.intro-core{position:relative;z-index:2;max-width:640px;width:100%}
+.ring-wrap{position:relative;width:120px;height:120px;margin:0 auto 22px;display:grid;place-items:center}
+.ring{position:absolute;inset:0;border-radius:50%;border:2px solid transparent;border-top-color:var(--cy);border-right-color:var(--gn);animation:spin 1.1s linear infinite;box-shadow:0 0 28px rgba(0,229,255,.35)}
+.ring2{position:absolute;inset:12px;border-radius:50%;border:2px solid transparent;border-bottom-color:var(--pu);border-left-color:var(--cy);animation:spinR 1.6s linear infinite}
+.core-dot{width:22px;height:22px;border-radius:50%;background:radial-gradient(circle,#fff,var(--cy));box-shadow:0 0 30px var(--cy),0 0 60px var(--gn);animation:pulse 1s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes spinR{to{transform:rotate(-360deg)}}
+@keyframes pulse{50%{transform:scale(1.25);opacity:.85}}
+
+.glitch{
+  font-size:clamp(1.6rem,4.5vw,2.7rem);font-weight:900;letter-spacing:.12em;
+  text-transform:uppercase;color:#fff;position:relative;
+  text-shadow:0 0 18px rgba(0,229,255,.65),0 0 40px rgba(168,85,247,.45);
+  animation:flicker 2.4s infinite;
+}
+@keyframes flicker{0%,19%,21%,23%,25%,54%,56%,100%{opacity:1}20%,24%,55%{opacity:.82}}
+.intro-sub{margin-top:8px;font-size:.86rem;color:var(--cy);letter-spacing:.18em;text-transform:uppercase}
+.term-box{
+  margin:22px auto 16px;background:rgba(4,9,20,.85);border:1px solid rgba(0,229,255,.32);
+  border-radius:12px;padding:12px 16px;text-align:left;font-size:.78rem;color:#9ef7d4;
+  box-shadow:0 0 30px rgba(0,229,255,.12);min-height:92px
+}
+.bar-wrap{width:100%;height:7px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;border:1px solid rgba(0,229,255,.25)}
+.bar-fill{height:100%;width:0%;background:linear-gradient(90deg,var(--cy),var(--gn),var(--pu));box-shadow:0 0 16px var(--cy);transition:width .18s ease}
+.skip-btn{margin-top:16px;background:transparent;border:1px solid rgba(255,255,255,.22);color:var(--mu);padding:6px 14px;border-radius:999px;font-size:.75rem;cursor:pointer}
+.skip-btn:hover{border-color:var(--cy);color:#fff}
+
+/* MAIN LAYOUT */
+.wrap{position:relative;z-index:2;max-width:1160px;margin:0 auto;padding:18px 16px 40px;opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+.wrap.ready{opacity:1;transform:translateY(0)}
+
+/* HUD HEADER */
+.hdr{
+  position:relative;overflow:hidden;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;
+  padding:20px 22px;border-radius:18px;margin-bottom:16px;
+  background:linear-gradient(135deg,rgba(12,20,38,.88),rgba(20,14,42,.82));
+  border:1px solid rgba(0,229,255,.3);
+  box-shadow:0 12px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter:blur(14px);
+}
+.hdr::before{
+  content:"";position:absolute;inset:-2px;z-index:-1;
+  background:conic-gradient(from 0deg,transparent 0%,var(--cy) 25%,transparent 50%,var(--pu) 75%,transparent 100%);
+  opacity:.18;animation:spin 12s linear infinite;
+}
+h1{font-size:1.35rem;font-weight:800;letter-spacing:.04em;background:linear-gradient(90deg,#fff,#7dd3fc,#6ee7b7);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.sub{color:var(--mu);font-size:.84rem;margin-top:5px}
+.hdr-actions{display:flex;gap:8px;flex-wrap:wrap}
+
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font-size:.73rem;font-weight:700;letter-spacing:.03em}
+.bg{background:rgba(0,255,157,.12);color:var(--gn);border:1px solid rgba(0,255,157,.38);box-shadow:0 0 14px rgba(0,255,157,.15)}
+.bb{background:rgba(0,229,255,.12);color:var(--cy);border:1px solid rgba(0,229,255,.35)}
+.ba{background:rgba(255,176,32,.14);color:var(--am);border:1px solid rgba(255,176,32,.38)}
+.br{background:rgba(255,59,92,.14);color:var(--rd);border:1px solid rgba(255,59,92,.4);box-shadow:0 0 14px rgba(255,59,92,.2)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--gn);box-shadow:0 0 10px var(--gn);animation:p 1.4s infinite}
+@keyframes p{50%{opacity:.3;transform:scale(.8)}}
+
+.btn{
+  background:linear-gradient(135deg,rgba(0,229,255,.16),rgba(168,85,247,.16));
+  color:#fff;border:1px solid rgba(0,229,255,.4);
+  padding:9px 15px;border-radius:11px;font-weight:700;font-size:.8rem;cursor:pointer;
+  transition:.2s;backdrop-filter:blur(8px)
+}
+.btn:hover{transform:translateY(-1px);box-shadow:0 0 18px rgba(0,229,255,.35);border-color:var(--gn)}
+.btn-ghost{background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.16);color:var(--mu)}
+
+/* FOMC CATALYST BANNER */
+.cat{
+  position:relative;overflow:hidden;
+  background:linear-gradient(90deg,rgba(255,176,32,.16),rgba(168,85,247,.18),rgba(0,229,255,.14));
+  border:1px solid rgba(255,176,32,.45);
+  border-radius:15px;padding:15px 20px;margin-bottom:16px;
+  display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;
+  box-shadow:0 0 28px rgba(255,176,32,.12);backdrop-filter:blur(10px);
+}
+.ct{font-weight:800;color:#ffd166;font-size:.98rem;letter-spacing:.03em}
+.cd{font-size:1.35rem;font-weight:900;color:#ffd166;text-shadow:0 0 18px rgba(255,176,32,.55)}
+
+/* STAT CARDS */
+.g4{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px;margin-bottom:16px}
+.sc,.sec,.lb,.ai{
+  background:var(--card);border:1px solid var(--bd);border-radius:15px;padding:15px 17px;
+  backdrop-filter:blur(12px);box-shadow:0 10px 30px rgba(0,0,0,.35);
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
+}
+.sc:hover,.lb:hover,.ai:hover{transform:translateY(-3px);border-color:rgba(0,229,255,.55);box-shadow:0 14px 34px rgba(0,229,255,.14)}
+.sl{font-size:.7rem;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
+.sv{font-size:1.22rem;font-weight:800;margin-top:5px;color:#fff}
+.ss{font-size:.78rem;color:var(--mu);margin-top:5px}
+
+/* SECTIONS */
+.sec{margin-bottom:16px}
+.sh{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:13px}
+.sh h2{font-size:1.02rem;font-weight:800;letter-spacing:.03em;color:#fff}
+.sn{font-size:.78rem;color:var(--cy)}
+
+.lg{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:12px}
 .lb{background:var(--card2)}
-.lb h3{font-size:.9rem;margin-bottom:8px;color:var(--bl)}
-.lb ul{padding-left:18px;font-size:.83rem}
+.lb h3{font-size:.92rem;margin-bottom:8px;color:var(--gn);letter-spacing:.02em}
+.lb ul{padding-left:18px;font-size:.82rem;color:#d6e4ff}
 .lb li{margin-bottom:6px}
+
+/* SPREAD METER */
+.meter{width:110px;height:6px;background:rgba(255,255,255,.08);border-radius:999px;overflow:hidden;margin-top:5px}
+.meter > span{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,var(--cy),var(--gn));transition:width .4s ease}
+
+/* TABLES */
 .table-wrap{overflow-x:auto}
 table{width:100%;border-collapse:collapse;font-size:.82rem}
-th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--bd)}
-th{color:var(--mu);font-size:.72rem;text-transform:uppercase}
-.al{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:10px}
+th,td{text-align:left;padding:10px 9px;border-bottom:1px solid rgba(56,189,248,.12)}
+th{color:var(--mu);font-size:.71rem;text-transform:uppercase;letter-spacing:.06em}
+tbody tr:hover{background:rgba(0,229,255,.04)}
+
+.al{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:11px}
 .ai{background:var(--card2);font-size:.8rem}
-.ai .k{color:var(--mu);font-size:.72rem;margin-bottom:3px}
-.ft{text-align:center;color:var(--mu);font-size:.76rem;padding:8px 0 20px}
+.ai .k{color:var(--mu);font-size:.71rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:.05em}
+.ft{text-align:center;color:var(--mu);font-size:.76rem;padding:10px 0 22px}
 </style>
 </head>
 <body>
-<div class="hdr">
-<div>
-<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
-<h1>Singularity Engine V9.3</h1>
-<span class="badge bg"><span class="dot"></span> EC2 PID 91121 ACTIVE</span>
-<span class="badge bb">Base Mainnet 8453</span>
+
+<div class="aurora"></div>
+<canvas id="bg-canvas"></canvas>
+<div class="scanlines"></div>
+
+<!-- EXTREME ENTRANCE OVERLAY -->
+<div id="intro">
+  <canvas id="intro-canvas"></canvas>
+  <div class="intro-core">
+    <div class="ring-wrap">
+      <div class="ring"></div>
+      <div class="ring2"></div>
+      <div class="core-dot"></div>
+    </div>
+    <div class="glitch">SINGULARITY V9.3</div>
+    <div class="intro-sub mono">BASE MAINNET NEURAL ARBITRAGE &amp; LIQUIDATION ENGINE</div>
+    <div class="term-box mono" id="term-log"></div>
+    <div class="bar-wrap"><div class="bar-fill" id="intro-bar"></div></div>
+    <button class="skip-btn mono" onclick="enterDash()">SKIP SEQUENCE &rarr;</button>
+  </div>
 </div>
-<div class="sub">WebSocket 7 bps UniV3 Sniper + Morpho Blue Flash Liquidator. Live chain data every 12s.</div>
+
+<!-- MAIN COMMAND CENTER -->
+<div class="wrap" id="main-wrap">
+  <div class="hdr">
+    <div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <h1>SINGULARITY ENGINE V9.3</h1>
+        <span class="badge bg"><span class="dot"></span> EC2 PID 91121 ACTIVE</span>
+        <span class="badge bb">BASE MAINNET 8453</span>
+      </div>
+      <div class="sub">WebSocket 7 bps UniV3 Sniper + Morpho Blue Flash Liquidator. Live RPC &amp; GraphQL telemetry every 12s.</div>
+    </div>
+    <div class="hdr-actions">
+      <button class="btn btn-ghost" onclick="replayIntro()">Replay VFX Intro</button>
+      <button class="btn" onclick="refreshAll()">Refresh Live Data</button>
+    </div>
+  </div>
+
+  <div class="cat">
+    <div>
+      <div class="ct">FED FOMC RATE DECISION CATALYST</div>
+      <div class="ss">Tonight 00:30 IST (19:00 UTC). Volatility spikes widen 7 bps UniV3 spreads &amp; push Morpho positions below HF 1.00.</div>
+    </div>
+    <div class="cd mono" id="cd">--:--:--</div>
+  </div>
+
+  <div class="g4">
+    <div class="sc"><div class="sl">Base Block &amp; Gas</div><div class="sv mono" id="bn">Syncing...</div><div class="ss" id="gi">Fetching baseFee...</div></div>
+    <div class="sc"><div class="sl">Burner Wallet (EC2)</div><div class="sv mono" id="bbal">Syncing...</div><div class="ss" id="bnon">Nonce: -- &middot; <a href="https://basescan.org/address/0x950161a463b37876A812cbeDA4E7677531993eAC" target="_blank">BaseScan</a></div></div>
+    <div class="sc"><div class="sl">Trust Wallet Vault</div><div class="sv mono" id="tbal">Syncing...</div><div class="ss">Auto sweep &gt; 0.005 ETH &middot; <a href="https://basescan.org/address/0xceb4670834396463E74975746C4db22A955eE3D1" target="_blank">BaseScan</a></div></div>
+    <div class="sc"><div class="sl">Morpho Danger Radar</div><div class="sv mono" id="mc">Scanning...</div><div class="ss" id="ms">Querying Blue API...</div></div>
+  </div>
+
+  <div class="sec">
+    <div class="sh"><h2>EXECUTION TRIGGERS (ZERO-GAS REVERT SHIELD)</h2><span class="sn mono">eth_call pre-sim = 0 gas on revert</span></div>
+    <div class="lg">
+      <div class="lb"><h3>1. UniV3 7 bps Cross-Fee Sniper</h3>
+        <ul>
+          <li><b>Trigger:</b> Live WebSocket logs across 20 Base pools.</li>
+          <li><b>Condition:</b> 0.01% vs 0.05% spread crosses <b>7 bps</b>.</li>
+          <li><b>Probe Size:</b> 0.05 ETH and 0.025 ETH.</li>
+          <li><b>Min Net Profit:</b> 0.000015 ETH after gas.</li>
+          <li>Calm market stays 1 to 4 bps; volatility spikes fire execution.</li>
+        </ul>
+      </div>
+      <div class="lb"><h3>2. Aerodrome vs UniV3 (8 Pairs)</h3>
+        <ul>
+          <li>VIRTUAL, DEGEN, AERO, WETH/USDC, cbBTC, cbETH, wstETH, USDbC/USDC.</li>
+          <li>Dynamic hurdles 15 to 60 bps.</li>
+          <li>Atomic flash borrow via <span class="mono">0x4029...745</span>.</li>
+          <li>Failed simulations drop instantly with 0 gas spent.</li>
+        </ul>
+      </div>
+      <div class="lb"><h3>3. Morpho Blue Flash Liquidator</h3>
+        <ul>
+          <li>Full sweep every 10s for positions &le; 1.02 HF.</li>
+          <li>Instant strike when HF &le; 1.0000.</li>
+          <li>V9.3 Multi-size: 100%, 50%, 25% seize (tuple bug fixed).</li>
+          <li>Zero capital needed; profit sweeps straight to Trust Wallet.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="sec">
+    <div class="sh"><h2>LIVE UNIV3 1v5 SPREAD MATRIX (7 BPS HURDLE)</h2><span class="sn mono" id="su">Polling slot0()...</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Pair</th><th>0.01% Pool</th><th>0.05% Pool</th><th>Live Spread</th><th>Status</th></tr></thead><tbody id="ub"><tr><td colspan="5" style="color:var(--mu)">Reading Base Mainnet...</td></tr></tbody></table></div>
+  </div>
+
+  <div class="sec">
+    <div class="sh"><h2>LIVE MORPHO BLUE WATCHLIST (HF &le; 1.02)</h2><span class="sn mono" id="mu">Querying Morpho GraphQL...</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Market</th><th>Health Factor</th><th>Borrow USD</th><th>Collateral USD</th><th>Borrower</th><th>Radar</th></tr></thead><tbody id="mb"><tr><td colspan="6" style="color:var(--mu)">Scanning Morpho Blue...</td></tr></tbody></table></div>
+  </div>
+
+  <div class="sec">
+    <div class="sh"><h2>MONITORED UNIVERSE (12 PAIRS // 20 POOLS)</h2><span class="sn mono">Min profit 0.000015 ETH / 0.05 USDC</span></div>
+    <div class="table-wrap"><table><thead><tr><th>Pair</th><th>Route</th><th>Hurdle</th><th>Probe</th><th>Pool A</th><th>Pool B</th></tr></thead><tbody id="pb"></tbody></table></div>
+  </div>
+
+  <div class="sec">
+    <div class="sh"><h2>DEPLOYED CONTRACTS &amp; WALLETS</h2><span class="sn mono">V9.3 zero deploy gas</span></div>
+    <div class="al">
+      <div class="ai"><div class="k">DEX Arb Flash</div><div class="mono"><a href="https://basescan.org/address/0x402908d7b71983b599c91e32e20ae965f104b745" target="_blank">0x402908d7b71983b599c91e32e20ae965f104b745</a></div></div>
+      <div class="ai"><div class="k">MorphoFlashLiquidator</div><div class="mono"><a href="https://basescan.org/address/0xdfea23faa23195cacd6638229309eceaad33681c" target="_blank">0xdfea23faa23195cacd6638229309eceaad33681c</a></div></div>
+      <div class="ai"><div class="k">Burner (EC2 Signer)</div><div class="mono"><a href="https://basescan.org/address/0x950161a463b37876A812cbeDA4E7677531993eAC" target="_blank">0x950161a463b37876A812cbeDA4E7677531993eAC</a></div></div>
+      <div class="ai"><div class="k">Trust Wallet Vault</div><div class="mono"><a href="https://basescan.org/address/0xceb4670834396463E74975746C4db22A955eE3D1" target="_blank">0xceb4670834396463E74975746C4db22A955eE3D1</a></div></div>
+    </div>
+  </div>
+
+  <div class="ft mono">SINGULARITY V9.3 &middot; LIVE BASE RPC + MORPHO BLUE API &middot; NO PRIVATE KEYS IN BROWSER</div>
 </div>
-<button class="btn" onclick="refreshAll()">Refresh Live Data</button>
-</div>
-<div class="cat">
-<div>
-<div class="ct">Fed FOMC Rate Decision</div>
-<div class="ss">Tonight 00:30 IST (19:00 UTC). Volatility widens 7 bps UniV3 spreads and can drop Morpho HF to 1.00.</div>
-</div>
-<div class="cd mono" id="cd">--:--:--</div>
-</div>
-<div class="g4">
-<div class="sc"><div class="sl">Base Block and Gas</div><div class="sv mono" id="bn">Loading...</div><div class="ss" id="gi">Fetching baseFee...</div></div>
-<div class="sc"><div class="sl">Burner Wallet</div><div class="sv mono" id="bbal">Loading...</div><div class="ss" id="bnon">Nonce: -- · <a href="https://basescan.org/address/0x950161a463b37876A812cbeDA4E7677531993eAC" target="_blank">BaseScan</a></div></div>
-<div class="sc"><div class="sl">Trust Wallet Sweep</div><div class="sv mono" id="tbal">Loading...</div><div class="ss">Sweeps above 0.005 ETH · <a href="https://basescan.org/address/0xceb4670834396463E74975746C4db22A955eE3D1" target="_blank">BaseScan</a></div></div>
-<div class="sc"><div class="sl">Morpho Danger Zone</div><div class="sv mono" id="mc">Loading...</div><div class="ss" id="ms">Checking Blue API...</div></div>
-</div>
-<div class="sec">
-<div class="sh"><h2>Kokhon execute hobe</h2><span class="sn">eth_call guard = failed tx e 0 gas</span></div>
-<div class="lg">
-<div class="lb"><h3>1. UniV3 7 bps Sniper</h3>
-<ul>
-<li><b>Trigger:</b> WebSocket logs on 20 pools.</li>
-<li><b>Condition:</b> 0.01% vs 0.05% pool gap above <b>7 bps</b>.</li>
-<li><b>Probe:</b> 0.05 ETH and 0.025 ETH.</li>
-<li><b>Min profit:</b> 0.000015 ETH after gas.</li>
-<li>Calm market e spread 1 to 4 bps thake, volatility te 7 bps cross kore.</li>
-</ul></div>
-<div class="lb"><h3>2. Aero vs UniV3 (8 pairs)</h3>
-<ul>
-<li>VIRTUAL, DEGEN, AERO, WETH/USDC, cbBTC, cbETH, wstETH, USDbC/USDC.</li>
-<li>Hurdle 15 to 60 bps.</li>
-<li>Flash borrow via 0x4029...745, 1 atomic tx.</li>
-<li>sim revert hole gas 0.</li>
-</ul></div>
-<div class="lb"><h3>3. Morpho Flash Liquidator</h3>
-<ul>
-<li>Every 10s HF 1.02 er niche scan.</li>
-<li>Execute when HF &le; 1.0000.</li>
-<li>V9.3: 100%, 50%, 25% seize (tuple bug fix).</li>
-<li>0 ETH capital. Profit Burner theke Trust e sweep.</li>
-</ul></div>
-</div>
-</div>
-<div class="sec">
-<div class="sh"><h2>Live UniV3 1v5 spread (7 bps hurdle)</h2><span class="sn" id="su">Polling slot0()...</span></div>
-<div class="table-wrap"><table><thead><tr><th>Pair</th><th>0.01% pool</th><th>0.05% pool</th><th>Spread</th><th>Status</th></tr></thead><tbody id="ub"><tr><td colspan="5" style="color:var(--mu)">Reading Base Mainnet...</td></tr></tbody></table></div>
-</div>
-<div class="sec">
-<div class="sh"><h2>Live Morpho Blue watchlist</h2><span class="sn" id="mu">Querying Morpho GraphQL...</span></div>
-<div class="table-wrap"><table><thead><tr><th>Market</th><th>HF</th><th>Borrow USD</th><th>Collateral USD</th><th>Borrower</th><th>Action</th></tr></thead><tbody id="mb"><tr><td colspan="6" style="color:var(--mu)">Loading...</td></tr></tbody></table></div>
-</div>
-<div class="sec">
-<div class="sh"><h2>12 pairs, 20 pools</h2><span class="sn">Min profit 0.000015 ETH / 0.05 USDC</span></div>
-<div class="table-wrap"><table><thead><tr><th>Pair</th><th>Route</th><th>Hurdle</th><th>Probe</th><th>Pool A</th><th>Pool B</th></tr></thead><tbody id="pb"></tbody></table></div>
-</div>
-<div class="sec">
-<div class="sh"><h2>Contracts and wallets</h2><span class="sn">V9.3 reuse, zero deploy gas</span></div>
-<div class="al">
-<div class="ai"><div class="k">DEX Arb Flash</div><div class="mono"><a href="https://basescan.org/address/0x402908d7b71983b599c91e32e20ae965f104b745" target="_blank">0x402908d7b71983b599c91e32e20ae965f104b745</a></div></div>
-<div class="ai"><div class="k">MorphoFlashLiquidator</div><div class="mono"><a href="https://basescan.org/address/0xdfea23faa23195cacd6638229309eceaad33681c" target="_blank">0xdfea23faa23195cacd6638229309eceaad33681c</a></div></div>
-<div class="ai"><div class="k">Burner (EC2 signer)</div><div class="mono"><a href="https://basescan.org/address/0x950161a463b37876A812cbeDA4E7677531993eAC" target="_blank">0x950161a463b37876A812cbeDA4E7677531993eAC</a></div></div>
-<div class="ai"><div class="k">Trust Wallet vault</div><div class="mono"><a href="https://basescan.org/address/0xceb4670834396463E74975746C4db22A955eE3D1" target="_blank">0xceb4670834396463E74975746C4db22A955eE3D1</a></div></div>
-</div>
-</div>
-<div class="ft">Singularity V9.3 · live RPC + Morpho API · no private keys in browser</div>
+
 <script>
+// 1. INTRO MATRIX + BOOT SEQUENCE
+const introEl=document.getElementById("intro"), mainEl=document.getElementById("main-wrap");
+const termEl=document.getElementById("term-log"), barEl=document.getElementById("intro-bar");
+let introDone=false, introTimer=null;
+const BOOT_LINES=[
+  "> [SYS] INITIALIZING SINGULARITY ENGINE V9.3...",
+  "> [NET] LINKING BASE MAINNET (CHAIN ID 8453)...",
+  "> [WSS] ATTACHING 20 LIQUIDITY POOLS + 7 BPS SNIPER...",
+  "> [LIQ] MORPHO BLUE FLASH RADAR ONLINE (100/50/25%)...",
+  "> [OK!] TELEMETRY LOCKED. ENTERING COMMAND CENTER."
+];
+function runIntro(){
+  introDone=false;
+  introEl.classList.remove("hide");
+  mainEl.classList.remove("ready");
+  termEl.innerHTML="";
+  barEl.style.width="0%";
+  let idx=0;
+  clearInterval(introTimer);
+  introTimer=setInterval(()=>{
+    if(idx<BOOT_LINES.length){
+      const d=document.createElement("div");
+      d.textContent=BOOT_LINES[idx];
+      termEl.appendChild(d);
+      idx++;
+      barEl.style.width=(idx/BOOT_LINES.length*100)+"%";
+    }else{
+      clearInterval(introTimer);
+      setTimeout(enterDash,380);
+    }
+  },360);
+}
+function enterDash(){
+  if(introDone)return;
+  introDone=true;
+  clearInterval(introTimer);
+  introEl.classList.add("hide");
+  mainEl.classList.add("ready");
+}
+function replayIntro(){runIntro();}
+
+// 2. INTRO WARP TUNNEL CANVAS
+(function(){
+  const c=document.getElementById("intro-canvas"),ctx=c.getContext("2d");
+  let w,h,stars=[];
+  function resize(){w=c.width=innerWidth;h=c.height=innerHeight;}
+  addEventListener("resize",resize);resize();
+  for(let i=0;i<140;i++)stars.push({x:(Math.random()-.5)*w,y:(Math.random()-.5)*h,z:Math.random()*w});
+  function draw(){
+    if(!introEl.classList.contains("hide")){
+      ctx.fillStyle="rgba(2,4,10,0.35)";ctx.fillRect(0,0,w,h);
+      for(const s of stars){
+        s.z-=14;if(s.z<=1){s.x=(Math.random()-.5)*w;s.y=(Math.random()-.5)*h;s.z=w;}
+        const sx=(s.x/s.z)*w+w/2, sy=(s.y/s.z)*h+h/2, r=Math.max(0.6,(1-s.z/w)*3.2);
+        ctx.fillStyle=s.z<w*.4?"#00ff9d":"#00e5ff";
+        ctx.beginPath();ctx.arc(sx,sy,r,0,Math.PI*2);ctx.fill();
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+// 3. BACKGROUND NEURAL PARTICLE NETWORK
+(function(){
+  const c=document.getElementById("bg-canvas"),ctx=c.getContext("2d");
+  let w,h,pts=[],mx=-999,my=-999;
+  function resize(){w=c.width=innerWidth;h=c.height=innerHeight;}
+  addEventListener("resize",resize);resize();
+  addEventListener("mousemove",e=>{mx=e.clientX;my=e.clientY;});
+  const count=Math.min(65,Math.floor(innerWidth/22));
+  for(let i=0;i<count;i++)pts.push({x:Math.random()*w,y:Math.random()*h,vx:(Math.random()-.5)*.45,vy:(Math.random()-.5)*.45});
+  function loop(){
+    ctx.clearRect(0,0,w,h);
+    for(let i=0;i<pts.length;i++){
+      const p=pts[i];
+      p.x+=p.vx;p.y+=p.vy;
+      if(p.x<0||p.x>w)p.vx*=-1;
+      if(p.y<0||p.y>h)p.vy*=-1;
+      ctx.fillStyle="rgba(0,229,255,0.45)";
+      ctx.beginPath();ctx.arc(p.x,p.y,1.5,0,Math.PI*2);ctx.fill();
+      for(let j=i+1;j<pts.length;j++){
+        const q=pts[j], dx=p.x-q.x, dy=p.y-q.y, d=dx*dx+dy*dy;
+        if(d<15000){
+          ctx.strokeStyle=`rgba(0,229,255,${(1-d/15000)*0.16})`;
+          ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(q.x,q.y);ctx.stroke();
+        }
+      }
+      const mdx=p.x-mx, mdy=p.y-my, md=mdx*mdx+mdy*mdy;
+      if(md<22000){
+        ctx.strokeStyle=`rgba(0,255,157,${(1-md/22000)*0.32})`;
+        ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(mx,my);ctx.stroke();
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  loop();
+})();
+
+// 4. LIVE CHAIN & MORPHO TELEMETRY
 const RPC="https://base-rpc.publicnode.com", GQL="https://blue-api.morpho.org/graphql";
 const BURNER="0x950161a463b37876A812cbeDA4E7677531993eAC", TRUST="0xceb4670834396463E74975746C4db22A955eE3D1";
 const U3=[
-{n:"WETH/USDC",a:"0xb4cb800910b228ed3d0834cf79d697127bbb00e5",b:"0xd0b53d9277642d899df5c87a3966a349a798f224"},
-{n:"cbBTC/WETH",a:"0x4c1e404a013bf1917faf2dbf5e5cef3e9bafb5aa",b:"0x7aea2e8a3843516afa07293a10ac8e49906dabd1"},
-{n:"cbETH/WETH",a:"0xa9dafa443a02fbc907cb0093276b3e6f4ef02a46",b:"0x10648ba41b8565907cfa1496765fa4d95390aa0d"},
-{n:"wstETH/WETH",a:"0x20e068d76f9e90b90604500b84c7e19dcb923e7e",b:"0x6f4482cbf7b43599078fcb012732e20480015644"}
+  {n:"WETH/USDC",a:"0xb4cb800910b228ed3d0834cf79d697127bbb00e5",b:"0xd0b53d9277642d899df5c87a3966a349a798f224"},
+  {n:"cbBTC/WETH",a:"0x4c1e404a013bf1917faf2dbf5e5cef3e9bafb5aa",b:"0x7aea2e8a3843516afa07293a10ac8e49906dabd1"},
+  {n:"cbETH/WETH",a:"0xa9dafa443a02fbc907cb0093276b3e6f4ef02a46",b:"0x10648ba41b8565907cfa1496765fa4d95390aa0d"},
+  {n:"wstETH/WETH",a:"0x20e068d76f9e90b90604500b84c7e19dcb923e7e",b:"0x6f4482cbf7b43599078fcb012732e20480015644"}
 ];
 const PAIRS=[
-["WETH/USDC (UniV3 1v5)","UniV3 0.01 vs 0.05","7 bps","0.05 / 0.025 ETH","0xb4cb800910b228ed3d0834cf79d697127bbb00e5","0xd0b53d9277642d899df5c87a3966a349a798f224"],
-["cbBTC/WETH (UniV3 1v5)","UniV3 0.01 vs 0.05","7 bps","0.05 / 0.025 ETH","0x4c1e404a013bf1917faf2dbf5e5cef3e9bafb5aa","0x7aea2e8a3843516afa07293a10ac8e49906dabd1"],
-["cbETH/WETH (UniV3 1v5)","UniV3 0.01 vs 0.05","7 bps","0.05 / 0.025 ETH","0xa9dafa443a02fbc907cb0093276b3e6f4ef02a46","0x10648ba41b8565907cfa1496765fa4d95390aa0d"],
-["wstETH/WETH (UniV3 1v5)","UniV3 0.01 vs 0.05","7 bps","0.05 / 0.025 ETH","0x20e068d76f9e90b90604500b84c7e19dcb923e7e","0x6f4482cbf7b43599078fcb012732e20480015644"],
-["VIRTUAL/WETH","Aero vs UniV3","35 bps","0.04 / 0.02 ETH","0x21594b992f68495dd28d605834b58889d0a727c7","0x9c087eb773291e50cf6c6a90ef0f4500e349b903"],
-["DEGEN/WETH","Aero vs UniV3","60 bps","0.03 / 0.015 ETH","0x2c4909355b0c036840819484c3a882a95659abf3","0xc9034c3e7f58003e6ae0c8438e7c8f4598d5acaa"],
-["AERO/WETH","Aero vs UniV3","60 bps","0.04 / 0.02 ETH","0x7f670f78b17dec44d5ef68a48740b6f8849cc2e6","0x3d5d143381916280ff91407febeb52f2b60f33cf"],
-["WETH/USDC","Aero vs UniV3","35 bps","0.04 / 0.02 ETH","0xcdac0d6c6c59727a65f871236188350531885c43","0xd0b53d9277642d899df5c87a3966a349a798f224"],
-["cbBTC/WETH","Aero vs UniV3","35 bps","0.04 / 0.02 ETH","0x2578365b3dfa7ffe60108e181efb79feddec2319","0x7aea2e8a3843516afa07293a10ac8e49906dabd1"],
-["cbETH/WETH","Aero vs UniV3","35 bps","0.05 / 0.025 ETH","0x44ecc644449fc3a9858d2007caa8cfaa4c561f91","0x10648ba41b8565907cfa1496765fa4d95390aa0d"],
-["wstETH/WETH","Aero vs UniV3","30 bps","0.05 / 0.025 ETH","0xa6385c73961dd9c58db2ef0c4eb98ce4b60651e8","0x20e068d76f9e90b90604500b84c7e19dcb923e7e"],
-["USDbC/USDC","Aero vs UniV3","15 bps","100 / 50 USDC","0x27a8afa3bd49406e48a074350fb7b2020c43b2bd","0x06959273e9a65433de71f5a452d529544e07ddd0"]
+  ["WETH/USDC (UniV3 1v5)","UniV3 0.01 vs 0.05","7 bps","0.05 / 0.025 ETH","0xb4cb800910b228ed3d0834cf79d697127bbb00e5","0xd0b53d9277642d899df5c87a3966a349a798f224"],
+  ["cbBTC/WETH (UniV3 1v5)","UniV3 0.01 vs 0.05","7 bps","0.05 / 0.025 ETH","0x4c1e404a013bf1917faf2dbf5e5cef3e9bafb5aa","0x7aea2e8a3843516afa07293a10ac8e49906dabd1"],
+  ["cbETH/WETH (UniV3 1v5)","UniV3 0.01 vs 0.05","7 bps","0.05 / 0.025 ETH","0xa9dafa443a02fbc907cb0093276b3e6f4ef02a46","0x10648ba41b8565907cfa1496765fa4d95390aa0d"],
+  ["wstETH/WETH (UniV3 1v5)","UniV3 0.01 vs 0.05","7 bps","0.05 / 0.025 ETH","0x20e068d76f9e90b90604500b84c7e19dcb923e7e","0x6f4482cbf7b43599078fcb012732e20480015644"],
+  ["VIRTUAL/WETH","Aero vs UniV3","35 bps","0.04 / 0.02 ETH","0x21594b992f68495dd28d605834b58889d0a727c7","0x9c087eb773291e50cf6c6a90ef0f4500e349b903"],
+  ["DEGEN/WETH","Aero vs UniV3","60 bps","0.03 / 0.015 ETH","0x2c4909355b0c036840819484c3a882a95659abf3","0xc9034c3e7f58003e6ae0c8438e7c8f4598d5acaa"],
+  ["AERO/WETH","Aero vs UniV3","60 bps","0.04 / 0.02 ETH","0x7f670f78b17dec44d5ef68a48740b6f8849cc2e6","0x3d5d143381916280ff91407febeb52f2b60f33cf"],
+  ["WETH/USDC","Aero vs UniV3","35 bps","0.04 / 0.02 ETH","0xcdac0d6c6c59727a65f871236188350531885c43","0xd0b53d9277642d899df5c87a3966a349a798f224"],
+  ["cbBTC/WETH","Aero vs UniV3","35 bps","0.04 / 0.02 ETH","0x2578365b3dfa7ffe60108e181efb79feddec2319","0x7aea2e8a3843516afa07293a10ac8e49906dabd1"],
+  ["cbETH/WETH","Aero vs UniV3","35 bps","0.05 / 0.025 ETH","0x44ecc644449fc3a9858d2007caa8cfaa4c561f91","0x10648ba41b8565907cfa1496765fa4d95390aa0d"],
+  ["wstETH/WETH","Aero vs UniV3","30 bps","0.05 / 0.025 ETH","0xa6385c73961dd9c58db2ef0c4eb98ce4b60651e8","0x20e068d76f9e90b90604500b84c7e19dcb923e7e"],
+  ["USDbC/USDC","Aero vs UniV3","15 bps","100 / 50 USDC","0x27a8afa3bd49406e48a074350fb7b2020c43b2bd","0x06959273e9a65433de71f5a452d529544e07ddd0"]
 ];
 function sh(a){return a.slice(0,6)+"..."+a.slice(-4)}
 document.getElementById("pb").innerHTML=PAIRS.map(p=>`<tr><td><b>${p[0]}</b></td><td>${p[1]}</td><td><span class="badge ${p[2]==="7 bps"?"bg":"bb"}">${p[2]}</span></td><td class="mono">${p[3]}</td><td class="mono"><a href="https://basescan.org/address/${p[4]}" target="_blank">${sh(p[4])}</a></td><td class="mono"><a href="https://basescan.org/address/${p[5]}" target="_blank">${sh(p[5])}</a></td></tr>`).join("");
+
 async function rpc(calls){
- const r=await fetch(RPC,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(calls.map((c,i)=>({jsonrpc:"2.0",id:i+1,method:c[0],params:c[1]})))});
- return r.json();
+  const r=await fetch(RPC,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(calls.map((c,i)=>({jsonrpc:"2.0",id:i+1,method:c[0],params:c[1]})))});
+  return r.json();
 }
 function tick(hex){
- if(!hex||hex.length<130) return null;
- let v=BigInt("0x"+hex.slice(66,130));
- if(v>=(1n<<255n)) v-=(1n<<256n);
- return Number(v);
+  if(!hex||hex.length<130) return null;
+  let v=BigInt("0x"+hex.slice(66,130));
+  if(v>=(1n<<255n)) v-=(1n<<256n);
+  return Number(v);
 }
 async function chain(){
- try{
-  const calls=[["eth_getBlockByNumber",["latest",false]],["eth_getBalance",[BURNER,"latest"]],["eth_getTransactionCount",[BURNER,"latest"]],["eth_getBalance",[TRUST,"latest"]]];
-  for(const u of U3){calls.push(["eth_call",[{to:u.a,data:"0x3850c7bd"},"latest"]]);calls.push(["eth_call",[{to:u.b,data:"0x3850c7bd"},"latest"]]);}
-  const out=await rpc(calls); const by={}; for(const x of out) by[x.id]=x.result;
-  const blk=by[1];
-  if(blk){document.getElementById("bn").textContent="#"+parseInt(blk.number,16).toLocaleString(); document.getElementById("gi").textContent="BaseFee "+(parseInt(blk.baseFeePerGas,16)/1e9).toFixed(4)+" Gwei";}
-  document.getElementById("bbal").textContent=(Number(BigInt(by[2]||"0x0"))/1e18).toFixed(6)+" ETH";
-  document.getElementById("bnon").innerHTML="Nonce: "+parseInt(by[3]||"0x0",16)+" · <a href='https://basescan.org/address/"+BURNER+"' target='_blank'>BaseScan</a>";
-  document.getElementById("tbal").textContent=(Number(BigInt(by[4]||"0x0"))/1e18).toFixed(6)+" ETH";
-  let i=5, rows="";
-  for(const u of U3){
-   const t1=tick(by[i++]), t2=tick(by[i++]);
-   let sp=null; if(t1!==null&&t2!==null) sp=(Math.pow(1.0001,Math.abs(t1-t2))-1)*10000;
-   const ok=sp!==null&&sp>=7;
-   const badge=sp===null?"<span class='badge ba'>RPC err</span>":ok?"<span class='badge bg'>ARBITRAGE ZONE</span>":"<span class='badge bb'>Watching "+(7-sp).toFixed(2)+" bps away</span>";
-   rows+=`<tr><td><b>${u.n}</b></td><td class="mono"><a href="https://basescan.org/address/${u.a}" target="_blank">${sh(u.a)}</a></td><td class="mono"><a href="https://basescan.org/address/${u.b}" target="_blank">${sh(u.b)}</a></td><td class="mono"><b>${sp===null?"--":sp.toFixed(2)+" bps"}</b></td><td>${badge}</td></tr>`;
-  }
-  document.getElementById("ub").innerHTML=rows;
-  document.getElementById("su").textContent="Updated "+new Date().toLocaleTimeString();
- }catch(e){document.getElementById("su").textContent="RPC error: "+e.message;}
+  try{
+    const calls=[["eth_getBlockByNumber",["latest",false]],["eth_getBalance",[BURNER,"latest"]],["eth_getTransactionCount",[BURNER,"latest"]],["eth_getBalance",[TRUST,"latest"]]];
+    for(const u of U3){calls.push(["eth_call",[{to:u.a,data:"0x3850c7bd"},"latest"]]);calls.push(["eth_call",[{to:u.b,data:"0x3850c7bd"},"latest"]]);}
+    const out=await rpc(calls); const by={}; for(const x of out) by[x.id]=x.result;
+    const blk=by[1];
+    if(blk){document.getElementById("bn").textContent="#"+parseInt(blk.number,16).toLocaleString(); document.getElementById("gi").textContent="BaseFee "+(parseInt(blk.baseFeePerGas,16)/1e9).toFixed(4)+" Gwei";}
+    document.getElementById("bbal").textContent=(Number(BigInt(by[2]||"0x0"))/1e18).toFixed(6)+" ETH";
+    document.getElementById("bnon").innerHTML="Nonce: "+parseInt(by[3]||"0x0",16)+" &middot; <a href='https://basescan.org/address/"+BURNER+"' target='_blank'>BaseScan</a>";
+    document.getElementById("tbal").textContent=(Number(BigInt(by[4]||"0x0"))/1e18).toFixed(6)+" ETH";
+    let i=5, rows="";
+    for(const u of U3){
+      const t1=tick(by[i++]), t2=tick(by[i++]);
+      let sp=null; if(t1!==null&&t2!==null) sp=(Math.pow(1.0001,Math.abs(t1-t2))-1)*10000;
+      const ok=sp!==null&&sp>=7;
+      const pct=sp===null?0:Math.min(100,(sp/7)*100);
+      const badge=sp===null?"<span class='badge ba'>RPC err</span>":ok?"<span class='badge bg'>ARBITRAGE ZONE</span>":"<span class='badge bb'>"+(7-sp).toFixed(2)+" bps to trigger</span>";
+      rows+=`<tr><td><b>${u.n}</b></td><td class="mono"><a href="https://basescan.org/address/${u.a}" target="_blank">${sh(u.a)}</a></td><td class="mono"><a href="https://basescan.org/address/${u.b}" target="_blank">${sh(u.b)}</a></td><td class="mono"><b>${sp===null?"--":sp.toFixed(2)+" bps"}</b><div class="meter"><span style="width:${pct}%;${ok?'background:linear-gradient(90deg,#00ff9d,#38bdf8)':''}"></span></div></td><td>${badge}</td></tr>`;
+    }
+    document.getElementById("ub").innerHTML=rows;
+    document.getElementById("su").textContent="Synced "+new Date().toLocaleTimeString();
+  }catch(e){document.getElementById("su").textContent="RPC error: "+e.message;}
 }
 async function morpho(){
- const q=`{liq:marketPositions(first:30,where:{chainId_in:[8453],healthFactor_lte:1.0,healthFactor_gte:0.50},orderBy:HealthFactor,orderDirection:Desc){items{user{address}healthFactor state{borrowAssetsUsd collateralUsd}market{loanAsset{symbol}collateralAsset{symbol}}}} near:marketPositions(first:30,where:{chainId_in:[8453],healthFactor_lte:1.02,healthFactor_gte:1.000001},orderBy:HealthFactor,orderDirection:Asc){items{user{address}healthFactor state{borrowAssetsUsd collateralUsd}market{loanAsset{symbol}collateralAsset{symbol}}}}}`;
- try{
-  const res=await fetch(GQL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q})});
-  const j=await res.json();
-  const liq=(j.data&&j.data.liq&&j.data.liq.items)||[];
-  const near=(j.data&&j.data.near&&j.data.near.items)||[];
-  document.getElementById("mc").textContent=liq.length+" Liq / "+near.length+" Near";
-  document.getElementById("ms").textContent=liq.length?"HF <= 1.00 targets found":"Monitoring HF <= 1.02 every 10s";
-  const all=[...liq.map(x=>({...x,z:"liq"})),...near.map(x=>({...x,z:"near"}))].filter(x=>(x.state&&x.state.borrowAssetsUsd||0)>=1);
-  if(!all.length){document.getElementById("mb").innerHTML="<tr><td colspan='6' style='color:var(--mu)'>No HF <= 1.02 positions above $1 right now.</td></tr>";}
-  else{
-   document.getElementById("mb").innerHTML=all.slice(0,20).map(it=>{
-    const hf=Number(it.healthFactor), isL=hf<=1;
-    const col=(it.market&&it.market.collateralAsset&&it.market.collateralAsset.symbol)||"?";
-    const loan=(it.market&&it.market.loanAsset&&it.market.loanAsset.symbol)||"?";
-    const bu=Number((it.state&&it.state.borrowAssetsUsd)||0), cu=Number((it.state&&it.state.collateralUsd)||0);
-    const u=it.user&&it.user.address||"";
-    const act=isL?"<span class='badge br'>HF <= 1.00 simulating 100/50/25%</span>":"<span class='badge ba'>Near-liq "+((hf-1)*100).toFixed(3)+"% buffer</span>";
-    return `<tr><td><b>${col} → ${loan}</b></td><td class="mono" style="color:${isL?"var(--rd)":"var(--am)"}"><b>${hf.toFixed(5)}</b></td><td class="mono">$${bu.toLocaleString(undefined,{maximumFractionDigits:2})}</td><td class="mono">$${cu.toLocaleString(undefined,{maximumFractionDigits:2})}</td><td class="mono"><a href="https://basescan.org/address/${u}" target="_blank">${sh(u)}</a></td><td>${act}</td></tr>`;
-   }).join("");
-  }
-  document.getElementById("mu").textContent="Updated "+new Date().toLocaleTimeString();
- }catch(e){document.getElementById("mu").textContent="Morpho API error: "+e.message;}
+  const q=`{liq:marketPositions(first:30,where:{chainId_in:[8453],healthFactor_lte:1.0,healthFactor_gte:0.50},orderBy:HealthFactor,orderDirection:Desc){items{user{address}healthFactor state{borrowAssetsUsd collateralUsd}market{loanAsset{symbol}collateralAsset{symbol}}}} near:marketPositions(first:30,where:{chainId_in:[8453],healthFactor_lte:1.02,healthFactor_gte:1.000001},orderBy:HealthFactor,orderDirection:Asc){items{user{address}healthFactor state{borrowAssetsUsd collateralUsd}market{loanAsset{symbol}collateralAsset{symbol}}}}}`;
+  try{
+    const res=await fetch(GQL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q})});
+    const j=await res.json();
+    const liq=(j.data&&j.data.liq&&j.data.liq.items)||[];
+    const near=(j.data&&j.data.near&&j.data.near.items)||[];
+    document.getElementById("mc").textContent=liq.length+" Liq / "+near.length+" Near";
+    document.getElementById("ms").textContent=liq.length?"HF <= 1.00 targets active":"Monitoring HF <= 1.02 every 10s";
+    const all=[...liq.map(x=>({...x,z:"liq"})),...near.map(x=>({...x,z:"near"}))].filter(x=>(x.state&&x.state.borrowAssetsUsd||0)>=1);
+    if(!all.length){document.getElementById("mb").innerHTML="<tr><td colspan='6' style='color:var(--mu)'>No HF &le; 1.02 positions above $1 right now.</td></tr>";}
+    else{
+      document.getElementById("mb").innerHTML=all.slice(0,20).map(it=>{
+        const hf=Number(it.healthFactor), isL=hf<=1;
+        const col=(it.market&&it.market.collateralAsset&&it.market.collateralAsset.symbol)||"?";
+        const loan=(it.market&&it.market.loanAsset&&it.market.loanAsset.symbol)||"?";
+        const bu=Number((it.state&&it.state.borrowAssetsUsd)||0), cu=Number((it.state&&it.state.collateralUsd)||0);
+        const u=it.user&&it.user.address||"";
+        const act=isL?"<span class='badge br'>HF &le; 1.00 sim 100/50/25%</span>":"<span class='badge ba'>Buffer "+((hf-1)*100).toFixed(3)+"%</span>";
+        return `<tr><td><b>${col} &rarr; ${loan}</b></td><td class="mono" style="color:${isL?"var(--rd)":"var(--am)"}"><b>${hf.toFixed(5)}</b></td><td class="mono">$${bu.toLocaleString(undefined,{maximumFractionDigits:2})}</td><td class="mono">$${cu.toLocaleString(undefined,{maximumFractionDigits:2})}</td><td class="mono"><a href="https://basescan.org/address/${u}" target="_blank">${sh(u)}</a></td><td>${act}</td></tr>`;
+      }).join("");
+    }
+    document.getElementById("mu").textContent="Synced "+new Date().toLocaleTimeString();
+  }catch(e){document.getElementById("mu").textContent="Morpho API error: "+e.message;}
 }
 function countdown(){
- const d=Date.UTC(2026,11,9,19,0,0)-Date.now(), el=document.getElementById("cd");
- if(d<=0){el.textContent="FOMC LIVE NOW";return;}
- const h=Math.floor(d/3600000), m=Math.floor((d%3600000)/60000), s=Math.floor((d%60000)/1000);
- el.textContent=String(h).padStart(2,"0")+"h "+String(m).padStart(2,"0")+"m "+String(s).padStart(2,"0")+"s";
+  const d=Date.UTC(2026,11,9,19,0,0)-Date.now(), el=document.getElementById("cd");
+  if(d<=0){el.textContent="FOMC LIVE NOW";return;}
+  const h=Math.floor(d/3600000), m=Math.floor((d%3600000)/60000), s=Math.floor((d%60000)/1000);
+  el.textContent=String(h).padStart(2,"0")+"h "+String(m).padStart(2,"0")+"m "+String(s).padStart(2,"0")+"s";
 }
 function refreshAll(){chain();morpho();}
-countdown(); refreshAll();
+runIntro(); countdown(); refreshAll();
 setInterval(countdown,1000); setInterval(refreshAll,12000);
 </script>
 </body>
